@@ -1,0 +1,11 @@
+{
+  "name": "StudyForge Application Trigger and Result Recorder",
+  "nodes": [
+    {"parameters":{"httpMethod":"POST","path":"studyforge","responseMode":"onReceived","options":{}},"id":"Webhook","name":"Application Trigger","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[240,300],"webhookId":"studyforge"},
+    {"parameters":{"jsCode":"const body = $json.body ?? $json;\nif (!body.job_id) throw new Error('job_id is required');\nif (!['approved_distribution','generation_requested'].includes(body.event)) throw new Error('Unsupported event');\nreturn [{json:{...body, n8n_execution_id:$execution.id, received_at:new Date().toISOString(), orchestration_status:'accepted'}}];"},"id":"Validate","name":"Validate and Stamp Execution","type":"n8n-nodes-base.code","typeVersion":2,"position":[480,300]},
+    {"parameters":{"method":"POST","url":"={{$env.STUDY_API_BASE_URL || 'http://host.docker.internal:8000'}}/api/n8n/record","sendHeaders":true,"headerParameters":{"parameters":[{"name":"X-Workflow-Secret","value":"={{$env.N8N_SHARED_SECRET}}"}]},"sendBody":true,"specifyBody":"json","jsonBody":"={{ JSON.stringify({event:'n8n_received', job_id:$json.job_id, run_id:$json.run_id ?? null, execution_id:$json.n8n_execution_id, result:'accepted', received_at:$json.received_at}) }}","options":{}},"id":"Record","name":"Record Application Result","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[760,300]},
+    {"parameters":{"respondWith":"json","responseBody":"={{ JSON.stringify({accepted:true, execution_id:$node['Validate and Stamp Execution'].json.n8n_execution_id, application_recorded:true}) }}","options":{"responseCode":200}},"id":"Respond","name":"Return Recorded Status","type":"n8n-nodes-base.respondToWebhook","typeVersion":1.1,"position":[1040,300]}
+  ],
+  "connections":{"Application Trigger":{"main":[[{"node":"Validate and Stamp Execution","type":"main","index":0}]]},"Validate and Stamp Execution":{"main":[[{"node":"Record Application Result","type":"main","index":0}]]},"Record Application Result":{"main":[[{"node":"Return Recorded Status","type":"main","index":0}]]}},
+  "active":false,"settings":{"executionOrder":"v1","saveExecutionProgress":true,"saveManualExecutions":true},"versionId":"studyforge-v1","meta":{"templateCredsSetupCompleted":false},"tags":[]
+}
