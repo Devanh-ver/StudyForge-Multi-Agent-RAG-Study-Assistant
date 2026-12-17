@@ -44,6 +44,10 @@ class WorkflowRequest(BaseModel):
     job_id: str
     recipient: str | None = None
 
+class GenerateRequest(BaseModel):
+    topic: str = Field(min_length=1, max_length=300)
+    document_ids: list[str] = Field(min_length=1)
+
 class AZARequest(BaseModel):
     protocol: Literal["AZA/1"] = "AZA/1"
     message_id: str

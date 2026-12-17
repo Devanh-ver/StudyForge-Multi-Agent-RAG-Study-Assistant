@@ -65,7 +65,7 @@ elif page=="Study & Quiz":
         labels={f"{d['name']} ({d['page_count']} pages)":d["id"] for d in docs};selected=st.multiselect("Use source documents",list(labels))
         topic=st.text_input("Chapter, topic, or study goal",placeholder="e.g. Cell division and mitosis")
         if st.button("Generate notes and quiz",type="primary",disabled=not selected or not topic):
-            result=api("POST","/api/generate",params=[("topic",topic)]+[("document_ids",labels[s]) for s in selected])
+            result=api("POST","/api/generate",json={"topic":topic,"document_ids":[labels[s] for s in selected]})
             if result:st.session_state["job_id"]=result["job_id"];st.info("Generation started. Refresh job status below in a moment.")
     jobs=api("GET","/api/jobs") or []
     if jobs:

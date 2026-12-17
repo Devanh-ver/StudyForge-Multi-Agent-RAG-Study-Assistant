@@ -9,7 +9,7 @@ from backend.agents.quiz_evaluator import QuizEvaluatorAgent
 from backend.config import get_settings
 from backend.database import store
 from backend.logging_config import configure_logging
-from backend.models.schemas import ApprovalRequest, QuizSubmission, WorkflowRequest
+from backend.models.schemas import ApprovalRequest, GenerateRequest, QuizSubmission, WorkflowRequest
 from backend.workflows.graph import run_generation
 from backend.workflows.n8n_client import trigger_n8n
 from backend.workflows.email_delivery import send_approved_email, verify_imap_receipt
@@ -75,8 +75,8 @@ def delete_document(doc_id: str):
     return {"deleted":doc_id}
 
 @app.post("/api/generate",status_code=202)
-def generate(topic: str,document_ids: list[str],background: BackgroundTasks):
-    topic=topic.strip()
+def generate(body: GenerateRequest,background: BackgroundTasks):
+    topic=body.topic.strip();document_ids=body.document_ids
     if not topic or len(topic)>300:raise HTTPException(422,"Topic must be 1–300 characters")
     if not document_ids:raise HTTPException(422,"Select at least one uploaded document")
     known={d["id"] for d in store.list_documents()}
