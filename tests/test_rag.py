@@ -1,9 +1,9 @@
-import fitz
+import pymupdf
 import pytest
 from backend.rag.ingest import chunk_pages,extract_pages
 
 def sample_pdf(text="Mitosis is a process of cell division. It produces two genetically identical daughter cells."):
-    doc=fitz.open();page=doc.new_page();page.insert_text((72,72),text);result=doc.tobytes();doc.close();return result
+    doc=pymupdf.open();page=doc.new_page();page.insert_text((72,72),text);result=doc.tobytes();doc.close();return result
 
 def test_pdf_extraction_preserves_page_numbers():
     pages=extract_pages(sample_pdf())
@@ -17,5 +17,5 @@ def test_empty_pdf_rejected():
     with pytest.raises(ValueError):extract_pages(b"")
 
 def test_scanned_pdf_rejected_without_ocr():
-    doc=fitz.open();doc.new_page();data=doc.tobytes();doc.close()
+    doc=pymupdf.open();doc.new_page();data=doc.tobytes();doc.close()
     with pytest.raises(ValueError,match="No extractable text"):extract_pages(data)

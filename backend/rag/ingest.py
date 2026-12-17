@@ -3,14 +3,14 @@ import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-import fitz
+import pymupdf
 from backend.config import get_settings
 from backend.database import store
 from backend.rag.vector_store import get_vector_store
 
 def extract_pages(pdf_bytes: bytes) -> list[dict[str, object]]:
     if not pdf_bytes: raise ValueError("The uploaded PDF is empty.")
-    try: doc=fitz.open(stream=pdf_bytes,filetype="pdf")
+    try: doc=pymupdf.open(stream=pdf_bytes,filetype="pdf")
     except Exception as exc: raise ValueError(f"Could not open PDF: {exc}") from exc
     pages=[]
     for index,page in enumerate(doc):

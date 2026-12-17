@@ -1,5 +1,7 @@
 import logging
 from typing import Any, TypedDict
+# Install the Windows restricted-device fallback before LangGraph imports LangSmith.
+import backend.compat  # noqa: F401
 from langgraph.graph import StateGraph, END
 from backend.rag.vector_store import get_vector_store
 from backend.agents.study_material import StudyMaterialAgent
