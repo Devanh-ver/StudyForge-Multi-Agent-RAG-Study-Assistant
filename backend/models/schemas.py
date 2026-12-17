@@ -1,5 +1,5 @@
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 class Citation(BaseModel):
     document: str
@@ -22,6 +22,13 @@ class Question(BaseModel):
     explanation: str
     citations: list[Citation] = Field(default_factory=list)
     verification: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("difficulty", mode="before")
+    @classmethod
+    def normalize_difficulty(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return {"easy": "beginner", "medium": "intermediate", "hard": "advanced"}.get(value.lower(), value.lower())
+        return value
 
 class GeneratedBundle(BaseModel):
     title: str
