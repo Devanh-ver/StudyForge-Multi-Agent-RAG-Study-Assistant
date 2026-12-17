@@ -38,7 +38,7 @@ flowchart LR
 
 ## RAG and traceability
 
-PDF text is extracted with PyMuPDF. Sentence/paragraph-aware chunks preserve document name and 1-based page. Sentence Transformers produce normalized embeddings; FAISS inner-product search acts as cosine similarity. The evidence excerpts and chunk IDs are supplied to the LLM. Generated note and question citations are checked against those IDs and rendered with document and page in the UI. Scanned image-only PDFs are rejected with an OCR-needed message rather than silently indexed empty.
+PDF text is extracted with PyMuPDF. Sentence/paragraph-aware chunks preserve document name and 1-based page. Sentence Transformers produce normalized embeddings; FAISS inner-product search acts as cosine similarity when its native module is permitted. On managed Windows devices that block FAISS DLLs, the same normalized vectors use persistent NumPy cosine search. The evidence excerpts and chunk IDs are supplied to the LLM. Generated note and question citations are checked against those IDs and rendered with document and page in the UI. Scanned image-only PDFs are rejected with an OCR-needed message rather than silently indexed empty.
 
 ## Windows installation
 
