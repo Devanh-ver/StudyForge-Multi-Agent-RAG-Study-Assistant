@@ -12,6 +12,8 @@ class StudyMaterialAgent:
         prompt={"topic":topic,"evidence":[{"id":e["id"],"text":e["text"],"document":e["source"]["document"],"page":e["source"]["page"]} for e in evidence]}
         result=json_completion(SYSTEM,json.dumps(prompt,ensure_ascii=False))
         source={e["id"]:e for e in evidence}
+        def citation_source(value):
+            return value.model_dump() if hasattr(value,"model_dump") else value
         def validate_citations(items):
             for item in items:
                 citations=item.get("citations",[])
@@ -19,12 +21,12 @@ class StudyMaterialAgent:
                 for citation in citations:
                     ev=source.get(citation.get("chunk_id"))
                     if not ev:raise ValueError("LLM cited evidence outside the retrieved context.")
-                    citation.update(ev["source"].model_dump())
+                    citation.update(citation_source(ev["source"]))
         validate_citations(result.get("notes",[]))
         # The quiz specialist is a separate agent; its output is merged then checked again.
         if not result.get("questions"):
             result["questions"]=QuizGeneratorAgent().generate(topic,evidence)
         validate_citations(result.get("questions",[]))
         result.setdefault("title",topic);result.setdefault("summary","")
-        result["evidence"]=[e.model_dump() for e in evidence]
+        result["evidence"]=[e.model_dump() if hasattr(e,"model_dump") else e for e in evidence]
         return GeneratedBundle.model_validate(result)
