@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
     llm_model: str = "gemini-3.8-flash"
+    llm_fallback_model: str = "gemini-3.5-flash"
     llm_timeout_seconds: int = 90
     specialist_url: str = "http://127.0.0.1:8765"
     specialist_timeout_seconds: int = 20

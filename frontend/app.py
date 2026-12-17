@@ -21,6 +21,19 @@ def api(method,path,**kwargs):
 
 def cite(citations):return " · ".join(f"{c.get('document')} p. {c.get('page')}" for c in citations or [])
 
+@st.fragment(run_every=5)
+def refresh_job_progress(job_id):
+    current=api("GET",f"/api/jobs/{job_id}")
+    if not current:return
+    if current["status"] in ("queued","running"):
+        st.info("Generation is still running. This status refreshes automatically.")
+        return
+    if current["status"]=="failed":
+        st.error(current.get("error") or "Generation failed. See the job details below.")
+    if st.session_state.get("last_refreshed_job")!=job_id:
+        st.session_state["last_refreshed_job"]=job_id
+        st.rerun(scope="app")
+
 st.sidebar.title("📚 StudyForge")
 page=st.sidebar.radio("Workspace",["Dashboard","Documents","Study & Quiz","Teacher Review","Workflow Status"])
 health=api("GET","/health")
@@ -66,12 +79,17 @@ elif page=="Study & Quiz":
         topic=st.text_input("Chapter, topic, or study goal",placeholder="e.g. Cell division and mitosis")
         if st.button("Generate notes and quiz",type="primary",disabled=not selected or not topic):
             result=api("POST","/api/generate",json={"topic":topic,"document_ids":[labels[s] for s in selected]})
-            if result:st.session_state["job_id"]=result["job_id"];st.info("Generation started. Refresh job status below in a moment.")
+            if result:
+                st.session_state["job_id"]=result["job_id"]
+                st.session_state.pop("last_refreshed_job",None)
+                st.info("Generation started. Job status will refresh automatically.")
     jobs=api("GET","/api/jobs") or []
     if jobs:
         choices={f"{j['id'][:8]} · {j['status']} · {j['created_at'][:10]}":j["id"] for j in jobs}
         values=list(choices.values());idx=values.index(st.session_state["job_id"]) if st.session_state.get("job_id") in values else 0
-        chosen=st.selectbox("Open a job",list(choices),index=idx);job=api("GET",f"/api/jobs/{choices[chosen]}")
+        chosen=st.selectbox("Open a job",list(choices),index=idx)
+        refresh_job_progress(choices[chosen])
+        job=api("GET",f"/api/jobs/{choices[chosen]}")
         if job:
             st.caption(f"Job status: **{job['status']}**")
             if job.get("error"):st.error(job["error"])

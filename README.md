@@ -52,7 +52,7 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edit `.env`. Set `LLM_API_KEY`; adjust `LLM_BASE_URL` and `LLM_MODEL` for your provider. The default uses a Gemini OpenAI-compatible endpoint. Store all secrets only in `.env`; it is gitignored.
+Edit `.env`. Set `LLM_API_KEY`; adjust `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_FALLBACK_MODEL` for your provider. The Gemini default uses `gemini-3.8-flash` with `gemini-3.5-flash` as fallback for temporary rate-limit or service-busy responses. Store all secrets only in `.env`; it is gitignored.
 
 ## Run the app
 
